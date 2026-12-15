@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIN220 - Matemáticas Financieras | Simulador Interactivo ECOTEC</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ecotec: {
+              navy: '#0D3B8E',
+              blue: '#1654A8',
+              cyan: '#009FE3',
+              orange: '#F39200',
+              light: '#F2F6FC',
+              border: '#DCE6F5'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    /* Estilos institucionales personalizados y controles range */
+    body {
+      background-color: #F8FAFC;
+      color: #1E293B;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      background: #DCE6F5;
+      border-radius: 999px;
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #0D3B8E;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(13, 59, 142, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #009FE3;
+    }
+
+    input[type="range"].accent-orange::-webkit-slider-thumb {
+      background: #F39200;
+    }
+
+    /* Formateo limpio de fracciones matemáticas */
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-size: 0.92em;
+    }
+    .math-frac > span.num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 2px 4px;
+      line-height: 1.15;
+    }
+    .math-frac > span.den {
+      padding: 2px 4px 0 4px;
+      line-height: 1.15;
+    }
+
+    /* Barra de desplazamiento personalizada para tablas y menú */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- CABECERA INSTITUCIONAL ECOTEC -->
+  <header class="bg-white border-b border-ecotec-border sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <!-- Barra vertical azul marino estilo diapositiva ECOTEC -->
+        <div class="w-1.5 h-11 bg-ecotec-navy rounded-full"></div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-ecotec-cyan bg-ecotec-light px-2.5 py-0.5 rounded-full">FIN220 • Parcial N3</span>
+            <span class="hidden sm:inline-block text-xs text-slate-500 font-medium">Facultad de Ciencias Económicas y Empresariales</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+            Laboratorio Interactivo de Matemáticas Financieras
+          </h1>
+        </div>
+      </div>
+
+      <!-- Logotipo Vectorial Estilizado Tipo Escudo/Llama ECOTEC -->
+      <div class="flex items-center gap-3">
+        <div class="text-right hidden md:block">
+          <p class="text-xs font-bold text-ecotec-navy tracking-wider uppercase">Universidad</p>
+          <p class="text-base font-extrabold text-ecotec-blue leading-none tracking-tight">ECOTEC</p>
+        </div>
+        <svg class="w-11 h-11 flex-shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logotipo Institucional ECOTEC">
+          <!-- Marco exterior del escudo en azul marino y celeste -->
+          <path d="M14 10H42V34C42 44.5 33.5 53 23 53C15.5 53 10 47.5 10 40V14H14V40C14 45.2 18 49 23 49C31.3 49 38 42.3 38 34V14H14V10Z" fill="#009FE3"/>
+          <path d="M18 16H48V35C48 47.7 37.7 58 25 58C16.2 58 10 51.8 10 43V20H14V43C14 49.6 18.8 54 25 54C35.5 54 44 45.5 44 35V20H18V16Z" fill="#0D3B8E"/>
+          <!-- Llama central estilizada -->
+          <path d="M36 6C36 6 21 17.5 21 31.5C21 39.2 26.8 45 33.5 45C33.5 45 29.5 39.5 32.5 33.5C35.5 27.5 44 23 44 14.5C44 9.8 39.5 6.8 36 6Z" fill="#1654A8"/>
+          <path d="M37.5 12C37.5 12 27 20.5 27 31C27 36.2 30.5 40.5 35 41.5C33.5 37.5 34.5 33 38 28.5C41.5 24 44 19.5 42.5 15C41.5 12.8 39.5 12 37.5 12Z" fill="#009FE3"/>
+        </svg>
+      </div>
+    </div>
+    <!-- Línea degradada institucional naranja/azul -->
+    <div class="h-1 w-full bg-gradient-to-r from-ecotec-navy via-ecotec-cyan to-ecotec-orange"></div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
+    
+    <!-- NAVEGACIÓN LATERAL DE LOS 7 CASOS -->
+    <aside class="w-full lg:w-72 flex-shrink-0">
+      <div class="bg-white rounded-2xl border border-ecotec-border shadow-sm p-3 sticky top-24">
+        <div class="px-3 py-2 border-b border-slate-100 mb-2 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-ecotec-navy">Temario Parcial N3</span>
+          <span class="text-[11px] font-semibold text-ecotec-orange bg-orange-50 px-2 py-0.5 rounded-full">7 Módulos</span>
+        </div>
+        <nav id="module-nav" class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+          <!-- Botones generados dinámicamente por JS -->
+        </nav>
+
+        <!-- Tarjeta resumen de ayuda rápida -->
+        <div class="hidden lg:block mt-4 p-3.5 rounded-xl bg-ecotec-light border-l-4 border-ecotec-navy">
+          <p class="text-xs font-bold text-ecotec-navy mb-1">💡 Consejo para el Examen</p>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Verifica siempre que la <strong>frecuencia de la tasa (i)</strong> coincida con la <strong>periodicidad de los pagos (n)</strong> antes de sustituir en cualquier fórmula.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE SIMULACIÓN INTERACTIVA -->
+    <main class="flex-1 min-w-0">
+      <div id="workspace" class="space-y-6">
+        <!-- Contenido dinámico del módulo activo -->
+      </div>
+    </main>
+
+  </div>
+
+  <!-- PIE DE PÁGINA INSTITUCIONAL ECOTEC -->
+  <footer class="mt-10 bg-white border-t border-ecotec-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2 bg-ecotec-blue text-white text-xs font-semibold px-4 py-1.5 rounded-lg shadow-sm">
+        <span>f @universidadecotec</span>
+        <span class="opacity-60">|</span>
+        <span>uecotec</span>
+      </div>
+      <p class="text-xs text-slate-500 text-center sm:text-right">
+        Asignatura: <strong>FIN220 - Matemáticas Financieras</strong> • Material de Estudio Interactivo • Guayaquil, Ecuador
+      </p>
+    </div>
+  </footer>
+
+  <!-- LÓGICA DE SIMULACIÓN Y RENDERIZADO -->
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN Y ESTADO GLOBAL DE LOS 7 MÓDULOS
+    // =========================================================================
+    const MODULES = [
+      { id: 1, short: '1. Equivalencia Tasas', title: 'Conversión y Equivalencia de Tasas de Interés', tag: 'Fundamentos' },
+      { id: 2, short: '2. Anualidades Vencidas', title: 'Anualidades Vencidas (VP, VF, Renta y Tiempo)', tag: 'Unidad 3' },
+      { id: 3, short: '3. Anualidades Diferidas', title: 'Anualidades Diferidas con Período de Gracia', tag: 'Unidad 3' },
+      { id: 4, short: '4. Gradientes', title: 'Gradientes Geométricos y Aritméticos', tag: 'Unidad 3' },
+      { id: 5, short: '5. Amortización', title: 'Sistemas de Amortización: Francés vs. Alemán', tag: 'Unidad 4' },
+      { id: 6, short: '6. Valuación Bonos', title: 'Valuación y Rendimiento de Bonos', tag: 'Unidad 4' },
+      { id: 7, short: '7. Interpolación Tasa', title: 'Interpolación Lineal: Despeje de Tasa en Anualidades', tag: 'Sección 3.3' }
+    ];
+
+    const state = {
+      activeModule: 1,
+      // Módulo 1: Tasas
+      m1: {
+        rateType: 'effective', // 'effective' | 'nominal'
+        rateVal: 0.8,          // %
+        fromFreq: 12,          // 12=mensual, 4=trimestral, 2=semestral, 1=anual
+        toFreq: 2              // 2=semestral
+      },
+      // Módulo 2: Anualidades Vencidas
+      m2: {
+        mode: 'VP',            // 'VP' | 'VF' | 'R' | 'N'
+        R: 5000,
+        i: 0.3,                // % mensual
+        n: 18,
+        targetAmount: 10000,   // usado para modo R y N
+        extraCompounding: false // periodo adicional al final (ej. pregunta 2 sec 1)
+      },
+      // Módulo 3: Anualidades Diferidas
+      m3: {
+        R: 1200,
+        n: 12,
+        k: 3,
+        i: 1.5
+      },
+      // Módulo 4: Gradientes
+      m4: {
+        type: 'geometric',     // 'geometric' | 'arithmetic'
+        R1: 10000,
+        i: 10,
+        g: 5,                  // % para geométrico
+        G: 50,                 // $ para aritmético
+        n: 5
+      },
+      // Módulo 5: Amortización
+      m5: {
+        system: 'french',      // 'french' | 'german' | 'compare'
+        C: 15000,
+        n: 6,
+        i: 2.0
+      },
+      // Módulo 6: Bonos
+      m6: {
+        bondType: 'coupon',    // 'coupon' | 'zero'
+        M: 1000,
+        couponRate: 8.0,       // % anual
+        ytm: 10.0,             // % anual
+        years: 2,
+        freq: 2,               // 2 = semestral
+        zeroPrice: 3800        // para cupón cero
+      },
+      // Módulo 7: Interpolación
+      m7: {
+        cashPrice: 18600,
+        downPayment: 1860,
+        R: 2999,
+        n: 6,
+        freq: 12,
+        i1: 1.8,               // % tasa inferior
+        i2: 2.5                // % tasa superior
+      }
+    };
+
+    // Utilidades de formato numérico
+    const fmtUSD = (val) => {
+      if (!isFinite(val) || isNaN(val)) return '$0.00';
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val);
+    };
+    const fmtNum = (val, dec = 4) => {
+      if (!isFinite(val) || isNaN(val)) return '0.0000';
+      return Number(val).toFixed(dec);
+    };
+    const freqName = (m) => ({ 12: 'Mensual', 6: 'Bimestral', 4: 'Trimestral', 2: 'Semestral', 1: 'Anual' }[m] || `${m}/año`);
+
+    // =========================================================================
+    // RENDERIZADO DE LA BARRA DE NAVEGACIÓN
+    // =========================================================================
+    function renderNav() {
+      const nav = document.getElementById('module-nav');
+      nav.innerHTML = MODULES.map(m => {
+        const active = m.id === state.activeModule;
+        return `
+          <button onclick="switchModule(${m.id})"
+            class="flex-shrink-0 lg:w-full text-left px-3.5 py-2.5 rounded-xl transition-all flex items-center justify-between gap-2 border ${
+              active
+                ? 'bg-ecotec-navy text-white border-ecotec-navy shadow-md font-semibold'
+                : 'bg-white text-slate-700 border-transparent hover:bg-ecotec-light hover:text-ecotec-navy font-medium'
+            }">
+            <span class="text-xs sm:text-sm truncate">${m.short}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded font-bold ${
+              active ? 'bg-ecotec-cyan text-white' : 'bg-slate-100 text-slate-500'
+            }">${m.tag}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchModule(id) {
+      state.activeModule = id;
+      renderNav();
+      renderWorkspace();
+    }
+
+    // =========================================================================
+    // UTILIDAD PARA CANVAS RESPONSIVO (HiDPI)
+    // =========================================================================
+    function setupCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return null;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const width = Math.max(300, rect.width);
+      const height = parseInt(canvas.getAttribute('data-height') || '260', 10);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      return { ctx, width, height };
+    }
+
+    // =========================================================================
+    // RENDERIZADO DEL ÁREA DE TRABAJO SEGÚN EL MÓDULO ACTIVO
+    // =========================================================================
+    function renderWorkspace() {
+      const ws = document.getElementById('workspace');
+      const modInfo = MODULES.find(m => m.id === state.activeModule);
+
+      const headerHTML = `
+        <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <div class="w-1.5 h-10 bg-ecotec-orange rounded-full mt-0.5"></div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-ecotec-blue">${modInfo.tag} • Módulo ${modInfo.id} de 7</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">${modInfo.title}</h2>
+            </div>
+          </div>
+          <div id="preset-buttons" class="flex flex-wrap gap-2"></div>
+        </div>
+      `;
+
+      ws.innerHTML = headerHTML + `<div id="module-body" class="space-y-6"></div>`;
+
+      switch (state.activeModule) {
+        case 1: renderModule1(); break;
+        case 2: renderModule2(); break;
+        case 3: renderModule3(); break;
+        case 4: renderModule4(); break;
+        case 5: renderModule5(); break;
+        case 6: renderModule6(); break;
+        case 7: renderModule7(); break;
+      }
+    }
+
+    // =========================================================================
+    // MÓDULO 1: CONVERSIÓN Y EQUIVALENCIA DE TASAS DE INTERÉS
+    // =========================================================================
+    function renderModule1() {
+      document.getElementById('preset-buttons').innerHTML = `
+        <button onclick="setPresetM1('exam')" class="px-3.5 py-2 rounded-xl bg-ecotec-orange text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          ⚡ Cargar Ejemplo Examen (0.8% mensual → semestral)
+        </button>
+        <button onclick="setPresetM1('nominal')" class="px-3.5 py-2 rounded-xl bg-ecotec-light text-ecotec-navy border border-ecotec-border text-xs font-bold hover:bg-blue-100 transition">
+          📘 Nominal 12% anual cap. mensual → TEA
+        </button>
+      `;
+
+      document.getElementById('module-body').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Panel de Controles -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider border-b border-slate-100 pb-2">Parámetros de Entrada</h3>
+            
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tipo de Tasa Conocida</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="updateM1('rateType', 'effective')" id="btn-m1-eff" class="py-2 px-3 rounded-xl text-xs font-bold border transition">Efectiva Periódica (i)</button>
+                <button onclick="updateM1('rateType', 'nominal')" id="btn-m1-nom" class="py-2 px-3 rounded-xl text-xs font-bold border transition">Nominal Anual (j)</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600" id="lbl-m1-rate">Tasa Conocida (%):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m1-rate">0.80%</span>
+              </div>
+              <input type="range" id="rng-m1-rate" min="0.1" max="30" step="0.1" value="${state.m1.rateVal}" oninput="updateM1('rateVal', parseFloat(this.value))">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Frecuencia Origen</label>
+                <select id="sel-m1-from" onchange="updateM1('fromFreq', parseInt(this.value))" class="w-full rounded-xl border border-slate-300 text-xs font-semibold p-2.5 bg-slate-50 focus:border-ecotec-navy outline-none">
+                  <option value="12">Mensual (12/año)</option>
+                  <option value="4">Trimestral (4/año)</option>
+                  <option value="2">Semestral (2/año)</option>
+                  <option value="1">Anual (1/año)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Frecuencia Destino</label>
+                <select id="sel-m1-to" onchange="updateM1('toFreq', parseInt(this.value))" class="w-full rounded-xl border border-slate-300 text-xs font-semibold p-2.5 bg-slate-50 focus:border-ecotec-navy outline-none">
+                  <option value="12">Mensual (12/año)</option>
+                  <option value="4">Trimestral (4/año)</option>
+                  <option value="2">Semestral (2/año)</option>
+                  <option value="1">Anual (1/año)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Tarjeta de Resultado -->
+            <div class="p-4 rounded-xl bg-gradient-to-br from-ecotec-navy to-ecotec-blue text-white shadow-md">
+              <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Tasa Efectiva Equivalente Buscada</p>
+              <p class="text-3xl font-extrabold font-mono mt-1" id="res-m1-eq">0.0000%</p>
+              <p class="text-xs text-blue-100 mt-1" id="res-m1-sub">Nominal anual equivalente: 0.00%</p>
+            </div>
+          </div>
+
+          <!-- Panel Gráfico y Fórmulas -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-bold text-ecotec-navy">Crecimiento Equivalente de $1,000 en 1 Año</h3>
+                <span class="text-[11px] text-slate-500">Demostración visual de equivalencia</span>
+              </div>
+              <div class="w-full">
+                <canvas id="canvas-m1" data-height="230"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm space-y-3">
+              <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider">Explicación y Desarrollo Matemático</h3>
+              <div class="p-3.5 rounded-xl bg-ecotec-light border-l-4 border-ecotec-cyan text-sm font-mono text-slate-800 overflow-x-auto" id="formula-m1"></div>
+              <p class="text-xs text-slate-600 leading-relaxed" id="explain-m1"></p>
+            </div>
+          </div>
+        </div>
+      `;
+      syncM1();
+    }
+
+    function setPresetM1(type) {
+      if (type === 'exam') {
+        state.m1 = { rateType: 'effective', rateVal: 0.8, fromFreq: 12, toFreq: 2 };
+      } else {
+        state.m1 = { rateType: 'nominal', rateVal: 12.0, fromFreq: 12, toFreq: 1 };
+      }
+      renderModule1();
+    }
+
+    function updateM1(key, val) {
+      state.m1[key] = val;
+      syncM1();
+    }
+
+    function syncM1() {
+      const { rateType, rateVal, fromFreq, toFreq } = state.m1;
+      document.getElementById('btn-m1-eff').className = `py-2 px-3 rounded-xl text-xs font-bold border transition ${rateType === 'effective' ? 'bg-ecotec-navy text-white border-ecotec-navy' : 'bg-slate-50 text-slate-600 border-slate-200'}`;
+      document.getElementById('btn-m1-nom').className = `py-2 px-3 rounded-xl text-xs font-bold border transition ${rateType === 'nominal' ? 'bg-ecotec-navy text-white border-ecotec-navy' : 'bg-slate-50 text-slate-600 border-slate-200'}`;
+
+      document.getElementById('sel-m1-from').value = fromFreq;
+      document.getElementById('sel-m1-to').value = toFreq;
+      document.getElementById('val-m1-rate').textContent = `${rateVal.toFixed(2)}%`;
+      document.getElementById('lbl-m1-rate').textContent = rateType === 'effective'
+        ? `Tasa Efectiva ${freqName(fromFreq)} (%):`
+        : `Tasa Nominal Anual cap. ${freqName(fromFreq)} (%):`;
+
+      const iKnown = rateType === 'effective' ? (rateVal / 100) : ((rateVal / 100) / fromFreq);
+      const exponent = fromFreq / toFreq;
+      const iEq = Math.pow(1 + iKnown, exponent) - 1;
+      const jEq = iEq * toFreq;
+
+      document.getElementById('res-m1-eq').textContent = `${(iEq * 100).toFixed(4)}% ${freqName(toFreq).toLowerCase()}`;
+      document.getElementById('res-m1-sub').textContent = `Tasa Nominal Anual equivalente (j): ${(jEq * 100).toFixed(4)}% cap. ${freqName(toFreq).toLowerCase()}`;
+
+      const step1 = rateType === 'nominal'
+        ? `<div class="mb-2"><strong>Paso 1 (Efectiva origen):</strong> i<sub>origen</sub> = j / m = ${(rateVal/100).toFixed(4)} / ${fromFreq} = <strong>${(iKnown*100).toFixed(4)}%</strong></div>`
+        : '';
+
+      document.getElementById('formula-m1').innerHTML = `
+        ${step1}
+        <div>
+          <strong>Fórmula:</strong> i<sub>eq</sub> = (1 + i<sub>conocida</sub>)<sup class="text-ecotec-blue font-bold">n<sub>conocido</sub> / n<sub>buscado</sub></sup> - 1
+        </div>
+        <div class="mt-1.5 text-ecotec-navy">
+          <strong>Sustitución:</strong> i<sub>eq</sub> = (1 + ${iKnown.toFixed(6)})<sup>${fromFreq} / ${toFreq}</sup> - 1 = (1 + ${iKnown.toFixed(6)})<sup>${exponent.toFixed(4)}</sup> - 1 = <strong>${(iEq * 100).toFixed(4)}%</strong>
+        </div>
+      `;
+
+      document.getElementById('explain-m1').innerHTML = `
+        Dos tasas con distinta frecuencia de capitalización son <strong>financieramente equivalentes</strong> cuando producen exactamente el mismo monto acumulado al cabo de un año. En este caso, capitalizar <strong>${fromFreq} veces al año</strong> al <strong>${(iKnown*100).toFixed(3)}%</strong> equivale exactamente a capitalizar <strong>${toFreq} veces al año</strong> al <strong>${(iEq*100).toFixed(4)}%</strong>.
+      `;
+
+      // Dibujar gráfica comparativa en Canvas
+      const setup = setupCanvas('canvas-m1');
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+      ctx.clearRect(0, 0, width, height);
+
+      const pad = { top: 24, right: 24, bottom: 34, left: 55 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      const base = 1000;
+      const finalVal = base * Math.pow(1 + iKnown, fromFreq);
+      const minVal = base * 0.995;
+      const maxVal = Math.max(finalVal * 1.01, base * 1.02);
+
+      // Ejes y cuadrícula
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = pad.top + (plotH * g) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+
+        const labelVal = maxVal - ((maxVal - minVal) * g) / 4;
+        ctx.fillStyle = '#64748B';
+        ctx.font = '10px JetBrains Mono';
+        ctx.textAlign = 'right';
+        ctx.fillText('$' + labelVal.toFixed(1), pad.left - 8, y + 3);
+      }
+
+      // Eje X meses 0 a 12
+      ctx.fillStyle = '#64748B';
+      ctx.font = '10px Inter';
+      ctx.textAlign = 'center';
+      for (let m = 0; m <= 12; m += 2) {
+        const x = pad.left + (plotW * m) / 12;
+        ctx.fillText(`Mes ${m}`, x, height - 10);
+      }
+
+      const getY = (val) => pad.top + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
+
+      // Curva Origen (Azul Marino)
+      ctx.strokeStyle = '#0D3B8E';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let p = 0; p <= fromFreq; p++) {
+        const x = pad.left + (plotW * p) / fromFreq;
+        const y = getY(base * Math.pow(1 + iKnown, p));
+        if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Puntos Origen
+      for (let p = 0; p <= fromFreq; p++) {
+        const x = pad.left + (plotW * p) / fromFreq;
+        const y = getY(base * Math.pow(1 + iKnown, p));
+        ctx.fillStyle = '#0D3B8E';
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Curva Destino (Naranja ECOTEC)
+      ctx.strokeStyle = '#F39200';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let p = 0; p <= toFreq; p++) {
+        const x = pad.left + (plotW * p) / toFreq;
+        const y = getY(base * Math.pow(1 + iEq, p));
+        if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let p = 0; p <= toFreq; p++) {
+        const x = pad.left + (plotW * p) / toFreq;
+        const y = getY(base * Math.pow(1 + iEq, p));
+        ctx.fillStyle = '#F39200';
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Leyenda superior
+      ctx.fillStyle = '#0D3B8E';
+      ctx.fillRect(pad.left, 6, 12, 4);
+      ctx.fillStyle = '#1E293B';
+      ctx.font = 'bold 11px Inter';
+      ctx.textAlign = 'left';
+      ctx.fillText(`Origen (${freqName(fromFreq)})`, pad.left + 16, 11);
+
+      ctx.fillStyle = '#F39200';
+      ctx.fillRect(pad.left + 145, 6, 12, 4);
+      ctx.fillStyle = '#1E293B';
+      ctx.fillText(`Destino (${freqName(toFreq)}) → Final: ${fmtUSD(finalVal)}`, pad.left + 161, 11);
+    }
+
+    // =========================================================================
+    // MÓDULO 2: ANUALIDADES VENCIDAS (VP, VF, RENTA Y TIEMPO)
+    // =========================================================================
+    function renderModule2() {
+      document.getElementById('preset-buttons').innerHTML = `
+        <button onclick="setPresetM2('ex1')" class="px-3 py-1.5 rounded-xl bg-ecotec-orange text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          Ej. 1 Examen (VP: 18 pagos $5,000, 0.3%)
+        </button>
+        <button onclick="setPresetM2('ex2')" class="px-3 py-1.5 rounded-xl bg-ecotec-blue text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          Ej. 2 Examen (Renta VF + 1 mes extra)
+        </button>
+        <button onclick="setPresetM2('ex5')" class="px-3 py-1.5 rounded-xl bg-ecotec-light text-ecotec-navy border border-ecotec-border text-xs font-bold hover:bg-blue-100 transition">
+          Ej. 5 Examen (Tiempo n para $5,000)
+        </button>
+      `;
+
+      document.getElementById('module-body').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider border-b border-slate-100 pb-2">Incógnita y Variables</h3>
+            
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">¿Qué deseas calcular?</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="updateM2('mode', 'VP')" id="btn-m2-VP" class="py-2 px-2 rounded-xl text-xs font-bold border">Valor Presente (VP)</button>
+                <button onclick="updateM2('mode', 'VF')" id="btn-m2-VF" class="py-2 px-2 rounded-xl text-xs font-bold border">Valor Futuro (VF)</button>
+                <button onclick="updateM2('mode', 'R')" id="btn-m2-R" class="py-2 px-2 rounded-xl text-xs font-bold border">Renta (R desde VF)</button>
+                <button onclick="updateM2('mode', 'N')" id="btn-m2-N" class="py-2 px-2 rounded-xl text-xs font-bold border">Tiempo (n desde VF)</button>
+              </div>
+            </div>
+
+            <!-- Sliders dinámicos -->
+            <div id="ctrl-m2-R">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Renta Periódica (R):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m2-R">$5,000.00</span>
+              </div>
+              <input type="range" id="rng-m2-R" min="100" max="10000" step="100" value="${state.m2.R}" oninput="updateM2('R', parseFloat(this.value))">
+            </div>
+
+            <div id="ctrl-m2-target" class="hidden">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Monto Objetivo (VF):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m2-target">$10,000.00</span>
+              </div>
+              <input type="range" id="rng-m2-target" min="1000" max="200000" step="1000" value="${state.m2.targetAmount}" oninput="updateM2('targetAmount', parseFloat(this.value))">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Tasa Efectiva por Periodo (i %):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m2-i">0.30%</span>
+              </div>
+              <input type="range" id="rng-m2-i" min="0.1" max="15" step="0.05" value="${state.m2.i}" oninput="updateM2('i', parseFloat(this.value))">
+            </div>
+
+            <div id="ctrl-m2-n">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Número de Pagos (n):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m2-n">18 periodos</span>
+              </div>
+              <input type="range" id="rng-m2-n" min="2" max="36" step="1" value="${state.m2.n}" oninput="updateM2('n', parseInt(this.value))">
+            </div>
+
+            <!-- Opción periodo adicional (Pregunta 2 Sec 1) -->
+            <label id="wrap-m2-extra" class="flex items-center gap-2.5 p-3 rounded-xl bg-orange-50 border border-orange-200 cursor-pointer">
+              <input type="checkbox" id="chk-m2-extra" ${state.m2.extraCompounding ? 'checked' : ''} onchange="updateM2('extraCompounding', this.checked)" class="w-4 h-4 accent-ecotec-orange rounded">
+              <span class="text-xs font-semibold text-slate-700">Capitalizar 1 periodo adicional al final (Caso Pregunta 2)</span>
+            </label>
+
+            <div class="p-4 rounded-xl bg-gradient-to-br from-ecotec-navy to-ecotec-blue text-white shadow-md">
+              <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold" id="res-m2-lbl">Valor Presente (VP)</p>
+              <p class="text-3xl font-extrabold font-mono mt-1" id="res-m2-val">$0.00</p>
+              <p class="text-xs text-blue-100 mt-1" id="res-m2-sub"></p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm">
+              <h3 class="text-sm font-bold text-ecotec-navy mb-2">Diagrama de Flujo de Caja (Línea de Tiempo)</h3>
+              <canvas id="canvas-m2" data-height="230"></canvas>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm space-y-3">
+              <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider">Fórmula Aplicada y Sustitución</h3>
+              <div class="p-3.5 rounded-xl bg-ecotec-light border-l-4 border-ecotec-navy text-sm font-mono text-slate-800 overflow-x-auto" id="formula-m2"></div>
+              <p class="text-xs text-slate-600 leading-relaxed" id="explain-m2"></p>
+            </div>
+          </div>
+        </div>
+      `;
+      syncM2();
+    }
+
+    function setPresetM2(key) {
+      if (key === 'ex1') {
+        state.m2 = { mode: 'VP', R: 5000, i: 0.3, n: 18, targetAmount: 10000, extraCompounding: false };
+      } else if (key === 'ex2') {
+        // 7% convertible mensual = 0.583333% mensual, 9 pagos, retiro al mes 10
+        state.m2 = { mode: 'R', R: 1000, i: 0.583333, n: 9, targetAmount: 10000, extraCompounding: true };
+      } else if (key === 'ex5') {
+        state.m2 = { mode: 'N', R: 200, i: 0.8, n: 12, targetAmount: 5000, extraCompounding: false };
+      }
+      renderModule2();
+    }
+
+    function updateM2(key, val) {
+      state.m2[key] = val;
+      syncM2();
+    }
+
+    function syncM2() {
+      const { mode, R, i, n, targetAmount, extraCompounding } = state.m2;
+      ['VP', 'VF', 'R', 'N'].forEach(m => {
+        document.getElementById(`btn-m2-${m}`).className = `py-2 px-2 rounded-xl text-xs font-bold border transition ${mode === m ? 'bg-ecotec-navy text-white border-ecotec-navy' : 'bg-slate-50 text-slate-600 border-slate-200'}`;
+      });
+
+      document.getElementById('ctrl-m2-R').style.display = (mode === 'R') ? 'none' : 'block';
+      document.getElementById('ctrl-m2-target').style.display = (mode === 'R' || mode === 'N') ? 'block' : 'none';
+      document.getElementById('ctrl-m2-n').style.display = (mode === 'N') ? 'none' : 'block';
+      document.getElementById('wrap-m2-extra').style.display = (mode === 'VF' || mode === 'R') ? 'flex' : 'none';
+
+      document.getElementById('val-m2-R').textContent = fmtUSD(R);
+      document.getElementById('val-m2-target').textContent = fmtUSD(targetAmount);
+      document.getElementById('val-m2-i').textContent = `${i.toFixed(4)}%`;
+      document.getElementById('val-m2-n').textContent = `${n} periodos`;
+
+      const rate = i / 100;
+      let mainResult = 0;
+      let displayN = n;
+      let displayR = R;
+
+      if (mode === 'VP') {
+        mainResult = R * ((1 - Math.pow(1 + rate, -n)) / rate);
+        document.getElementById('res-m2-lbl').textContent = 'Valor Presente (VP)';
+        document.getElementById('res-m2-val').textContent = fmtUSD(mainResult);
+        document.getElementById('res-m2-sub').textContent = `Suma nominal sin descuento: ${fmtUSD(R * n)} (Intereses ahorrados: ${fmtUSD(R * n - mainResult)})`;
+        document.getElementById('formula-m2').innerHTML = `
+          <div>VP = R · <span class="math-frac"><span class="num">1 - (1 + i)<sup>-n</sup></span><span class="den">i</span></span></div>
+          <div class="mt-2 text-ecotec-navy">VP = ${R.toLocaleString()} · <span class="math-frac"><span class="num">1 - (1 + ${rate.toFixed(6)})<sup>-${n}</sup></span><span class="den">${rate.toFixed(6)}</span></span> = <strong>${fmtUSD(mainResult)}</strong></div>
+        `;
+        document.getElementById('explain-m2').textContent = 'El Valor Presente (VP) trae todos los pagos futuros vencidos al momento t = 0 descontándolos a la tasa efectiva i.';
+      } else if (mode === 'VF') {
+        const baseVF = R * ((Math.pow(1 + rate, n) - 1) / rate);
+        mainResult = extraCompounding ? baseVF * (1 + rate) : baseVF;
+        document.getElementById('res-m2-lbl').textContent = extraCompounding ? `Valor Futuro en t = ${n + 1}` : `Valor Futuro en t = ${n}`;
+        document.getElementById('res-m2-val').textContent = fmtUSD(mainResult);
+        document.getElementById('res-m2-sub').textContent = `Capital depositado: ${fmtUSD(R * n)} | Intereses ganados: ${fmtUSD(mainResult - R * n)}`;
+        document.getElementById('formula-m2').innerHTML = `
+          <div>VF = R · <span class="math-frac"><span class="num">(1 + i)<sup>n</sup> - 1</span><span class="den">i</span></span> ${extraCompounding ? '· (1 + i)<sup>1</sup>' : ''}</div>
+          <div class="mt-2 text-ecotec-navy">VF = ${R.toLocaleString()} · <span class="math-frac"><span class="num">(1 + ${rate.toFixed(6)})<sup>${n}</sup> - 1</span><span class="den">${rate.toFixed(6)}</span></span> ${extraCompounding ? `· (1 + ${rate.toFixed(6)})` : ''} = <strong>${fmtUSD(mainResult)}</strong></div>
+        `;
+        document.getElementById('explain-m2').textContent = extraCompounding
+          ? 'Como los depósitos concluyen un periodo antes del retiro final, el monto acumulado al final del pago n gana un periodo adicional de interés compuesto.'
+          : 'El Valor Futuro (VF) capitaliza cada pago vencido hasta el instante del último depósito (t = n).';
+      } else if (mode === 'R') {
+        const factor = ((Math.pow(1 + rate, n) - 1) / rate) * (extraCompounding ? (1 + rate) : 1);
+        mainResult = targetAmount / factor;
+        displayR = mainResult;
+        document.getElementById('res-m2-lbl').textContent = 'Renta Periódica Necesaria (R)';
+        document.getElementById('res-m2-val').textContent = fmtUSD(mainResult);
+        document.getElementById('res-m2-sub').textContent = `Para acumular ${fmtUSD(targetAmount)} en ${extraCompounding ? n + 1 : n} periodos`;
+        document.getElementById('formula-m2').innerHTML = `
+          <div>R = <span class="math-frac"><span class="num">VF · i</span><span class="den">[(1 + i)<sup>n</sup> - 1]${extraCompounding ? ' · (1 + i)' : ''}</span></span></div>
+          <div class="mt-2 text-ecotec-navy">R = <span class="math-frac"><span class="num">${targetAmount.toLocaleString()} · ${rate.toFixed(6)}</span><span class="den">[(1 + ${rate.toFixed(6)})<sup>${n}</sup> - 1]${extraCompounding ? ` · ${(1+rate).toFixed(6)}` : ''}</span></span> = <strong>${fmtUSD(mainResult)}</strong></div>
+        `;
+        document.getElementById('explain-m2').textContent = 'Despeja la cuota constante R necesaria al final de cada periodo para alcanzar el monto deseado VF.';
+      } else if (mode === 'N') {
+        const arg = (targetAmount * rate) / R + 1;
+        mainResult = Math.log(arg) / Math.log(1 + rate);
+        displayN = Math.min(30, Math.max(2, Math.round(mainResult)));
+        document.getElementById('res-m2-lbl').textContent = 'Número de Pagos Requeridos (n)';
+        document.getElementById('res-m2-val').textContent = `${mainResult.toFixed(2)} periodos`;
+        document.getElementById('res-m2-sub').textContent = `Aproximadamente ${Math.ceil(mainResult)} depósitos periódicos`;
+        document.getElementById('formula-m2').innerHTML = `
+          <div>n = <span class="math-frac"><span class="num">ln( <span class="math-frac"><span class="num">VF · i</span><span class="den">R</span></span> + 1 )</span><span class="den">ln(1 + i)</span></span></div>
+          <div class="mt-2 text-ecotec-navy">n = <span class="math-frac"><span class="num">ln(${arg.toFixed(5)})</span><span class="den">ln(${(1 + rate).toFixed(6)})</span></span> = <strong>${mainResult.toFixed(4)} periodos</strong></div>
+        `;
+        document.getElementById('explain-m2').textContent = 'Se emplean logaritmos naturales para despejar el exponente n de la ecuación de valor futuro.';
+      }
+
+      // Dibujar línea de tiempo en Canvas
+      const setup = setupCanvas('canvas-m2');
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+      ctx.clearRect(0, 0, width, height);
+
+      const totalTicks = displayN + (extraCompounding && (mode === 'VF' || mode === 'R') ? 1 : 0);
+      const padL = 35, padR = 35;
+      const lineY = height * 0.52;
+      const stepX = (width - padL - padR) / Math.max(1, totalTicks);
+
+      // Eje horizontal
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padL, lineY);
+      ctx.lineTo(width - padR, lineY);
+      ctx.stroke();
+
+      for (let t = 0; t <= totalTicks; t++) {
+        const x = padL + t * stepX;
+        ctx.strokeStyle = '#64748B';
+        ctx.beginPath();
+        ctx.moveTo(x, lineY - 5);
+        ctx.lineTo(x, lineY + 5);
+        ctx.stroke();
+
+        if (totalTicks <= 18 || t % 2 === 0 || t === totalTicks) {
+          ctx.fillStyle = '#475569';
+          ctx.font = '10px Inter';
+          ctx.textAlign = 'center';
+          ctx.fillText(`t=${t}`, x, lineY + 18);
+        }
+
+        // Flechas de rentas R (t = 1 hasta displayN)
+        if (t >= 1 && t <= displayN) {
+          ctx.strokeStyle = '#009FE3';
+          ctx.fillStyle = '#009FE3';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, lineY + 24);
+          ctx.lineTo(x, lineY + 62);
+          ctx.stroke();
+          // Punta flecha abajo
+          ctx.beginPath();
+          ctx.moveTo(x, lineY + 66);
+          ctx.lineTo(x - 4, lineY + 58);
+          ctx.lineTo(x + 4, lineY + 58);
+          ctx.closePath();
+          ctx.fill();
+
+          if (totalTicks <= 12) {
+            ctx.font = '9px JetBrains Mono';
+            ctx.fillText('R', x, lineY + 78);
+          }
+        }
+      }
+
+      // Flecha principal VP (en t=0) o VF (en t=totalTicks)
+      const focalX = mode === 'VP' ? padL : padL + totalTicks * stepX;
+      ctx.strokeStyle = '#F39200';
+      ctx.fillStyle = '#F39200';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(focalX, lineY - 10);
+      ctx.lineTo(focalX, lineY - 62);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(focalX, lineY - 68);
+      ctx.lineTo(focalX - 5, lineY - 58);
+      ctx.lineTo(focalX + 5, lineY - 58);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.textAlign = mode === 'VP' ? 'left' : 'right';
+      const focalLabel = mode === 'VP' ? `VP = ${fmtUSD(mainResult)}` : `VF = ${fmtUSD(mode === 'VF' ? mainResult : targetAmount)}`;
+      ctx.fillText(focalLabel, focalX, lineY - 75);
+    }
+
+    // =========================================================================
+    // MÓDULO 3: ANUALIDADES DIFERIDAS
+    // =========================================================================
+    function renderModule3() {
+      document.getElementById('preset-buttons').innerHTML = `
+        <button onclick="setPresetM3()" class="px-3.5 py-2 rounded-xl bg-ecotec-orange text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          ⚡ Cargar Ejemplo Examen (12 cuotas $1,200, k=3, i=1.5%)
+        </button>
+      `;
+
+      document.getElementById('module-body').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider border-b border-slate-100 pb-2">Parámetros Diferidos</h3>
+            
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Renta Periódica (R):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m3-R">$1,200.00</span>
+              </div>
+              <input type="range" id="rng-m3-R" min="200" max="5000" step="100" value="${state.m3.R}" oninput="updateM3('R', parseFloat(this.value))">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Número de Pagos (n):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m3-n">12 pagos</span>
+              </div>
+              <input type="range" id="rng-m3-n" min="3" max="24" step="1" value="${state.m3.n}" oninput="updateM3('n', parseInt(this.value))">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-ecotec-orange">Períodos de Gracia (k):</span>
+                <span class="font-mono font-bold text-ecotec-orange" id="val-m3-k">3 periodos</span>
+              </div>
+              <input type="range" class="accent-orange" id="rng-m3-k" min="1" max="12" step="1" value="${state.m3.k}" oninput="updateM3('k', parseInt(this.value))">
+              <p class="text-[11px] text-slate-500 mt-1" id="note-m3-k"></p>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Tasa Periódica (i %):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m3-i">1.50%</span>
+              </div>
+              <input type="range" id="rng-m3-i" min="0.5" max="8" step="0.1" value="${state.m3.i}" oninput="updateM3('i', parseFloat(this.value))">
+            </div>
+
+            <div class="p-4 rounded-xl bg-gradient-to-br from-ecotec-navy to-ecotec-blue text-white shadow-md">
+              <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Valor de Contado / Presente (VP en t=0)</p>
+              <p class="text-3xl font-extrabold font-mono mt-1" id="res-m3-vp">$0.00</p>
+              <p class="text-xs text-blue-100 mt-1" id="res-m3-vk"></p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm">
+              <h3 class="text-sm font-bold text-ecotec-navy mb-2">Doble Descuento Temporal: Gracia (k) + Anualidad (n)</h3>
+              <canvas id="canvas-m3" data-height="240"></canvas>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm space-y-3">
+              <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider">Fórmula de Anualidad Diferida</h3>
+              <div class="p-3.5 rounded-xl bg-ecotec-light border-l-4 border-ecotec-orange text-sm font-mono text-slate-800 overflow-x-auto" id="formula-m3"></div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                <strong>Interpretación:</strong> Primero se calcula el valor presente de los <em>n</em> pagos un periodo antes del primer pago (en <strong>t = k</strong>), y luego ese monto se descuenta <strong>k periodos</strong> adicionales hasta <strong>t = 0</strong> multiplicando por <code>(1 + i)<sup>-k</sup></code>.
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+      syncM3();
+    }
+
+    function setPresetM3() {
+      state.m3 = { R: 1200, n: 12, k: 3, i: 1.5 };
+      renderModule3();
+    }
+
+    function updateM3(key, val) {
+      state.m3[key] = val;
+      syncM3();
+    }
+
+    function syncM3() {
+      const { R, n, k, i } = state.m3;
+      const rate = i / 100;
+      const vk = R * ((1 - Math.pow(1 + rate, -n)) / rate);
+      const vp = vk * Math.pow(1 + rate, -k);
+
+      document.getElementById('val-m3-R').textContent = fmtUSD(R);
+      document.getElementById('val-m3-n').textContent = `${n} pagos`;
+      document.getElementById('val-m3-k').textContent = `${k} periodos`;
+      document.getElementById('note-m3-k').textContent = `El primer pago vencido se realiza al final del periodo ${k + 1}.`;
+      document.getElementById('val-m3-i').textContent = `${i.toFixed(2)}%`;
+
+      document.getElementById('res-m3-vp').textContent = fmtUSD(vp);
+      document.getElementById('res-m3-vk').textContent = `Valor acumulado en t = ${k} (fin de gracia): ${fmtUSD(vk)}`;
+
+      document.getElementById('formula-m3').innerHTML = `
+        <div>VP = R · <span class="math-frac"><span class="num">1 - (1 + i)<sup>-n</sup></span><span class="den">i</span></span> · (1 + i)<sup>-k</sup></div>
+        <div class="mt-2 text-ecotec-navy">VP = ${R.toLocaleString()} · <span class="math-frac"><span class="num">1 - (1 + ${rate.toFixed(4)})<sup>-${n}</sup></span><span class="den">${rate.toFixed(4)}</span></span> · (1 + ${rate.toFixed(4)})<sup>-${k}</sup> = <strong>${fmtUSD(vp)}</strong></div>
+      `;
+
+      // Canvas Diagrama Diferido
+      const setup = setupCanvas('canvas-m3');
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+      ctx.clearRect(0, 0, width, height);
+
+      const totalT = k + n;
+      const padL = 30, padR = 30;
+      const lineY = height * 0.56;
+      const stepX = (width - padL - padR) / totalT;
+
+      // Zona de Gracia sombreada
+      ctx.fillStyle = 'rgba(243, 146, 0, 0.12)';
+      ctx.fillRect(padL, lineY - 22, k * stepX, 44);
+      ctx.fillStyle = '#D97706';
+      ctx.font = 'bold 10px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Gracia (k=${k})`, padL + (k * stepX) / 2, lineY - 28);
+
+      // Eje principal
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padL, lineY);
+      ctx.lineTo(width - padR, lineY);
+      ctx.stroke();
+
+      for (let t = 0; t <= totalT; t++) {
+        const x = padL + t * stepX;
+        ctx.beginPath();
+        ctx.moveTo(x, lineY - 4);
+        ctx.lineTo(x, lineY + 4);
+        ctx.stroke();
+
+        if (totalT <= 18 || t === 0 || t === k || t === k + 1 || t === totalT) {
+          ctx.fillStyle = t === k ? '#D97706' : '#475569';
+          ctx.font = t === k ? 'bold 10px Inter' : '9px Inter';
+          ctx.fillText(`${t}`, x, lineY + 16);
+        }
+
+        if (t > k) {
+          ctx.strokeStyle = '#009FE3';
+          ctx.fillStyle = '#009FE3';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, lineY + 22);
+          ctx.lineTo(x, lineY + 55);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x, lineY + 60);
+          ctx.lineTo(x - 3.5, lineY + 52);
+          ctx.lineTo(x + 3.5, lineY + 52);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      // Arco de descuento de t=k a t=0
+      const x0 = padL;
+      const xk = padL + k * stepX;
+      ctx.strokeStyle = '#0D3B8E';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xk, lineY - 12);
+      ctx.quadraticCurveTo((x0 + xk) / 2, lineY - 68, x0, lineY - 14);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#0D3B8E';
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.textAlign = 'left';
+      ctx.fillText(`VP(t=0) = ${fmtUSD(vp)}`, x0, lineY - 75);
+    }
+
+    // =========================================================================
+    // MÓDULO 4: GRADIENTES (GEOMÉTRICO Y ARITMÉTICO)
+    // =========================================================================
+    function renderModule4() {
+      document.getElementById('preset-buttons').innerHTML = `
+        <button onclick="setPresetM4('geo')" class="px-3.5 py-2 rounded-xl bg-ecotec-orange text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          ⚡ Ej. 3 Sec. 2 (Geométrico R1=$10k, g=5%, i=10%)
+        </button>
+        <button onclick="setPresetM4('ari')" class="px-3.5 py-2 rounded-xl bg-ecotec-blue text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          📘 Ej. 4 Sec. 2 (Aritmético R1=$200, G=$50, i=2%)
+        </button>
+      `;
+
+      document.getElementById('module-body').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider border-b border-slate-100 pb-2">Configuración de Serie</h3>
+            
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="updateM4('type', 'geometric')" id="btn-m4-geo" class="py-2 px-3 rounded-xl text-xs font-bold border">Geométrico (g %)</button>
+              <button onclick="updateM4('type', 'arithmetic')" id="btn-m4-ari" class="py-2 px-3 rounded-xl text-xs font-bold border">Aritmético (G $)</button>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Flujo Inicial (R<sub>1</sub>):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m4-R1">$10,000.00</span>
+              </div>
+              <input type="range" id="rng-m4-R1" min="100" max="20000" step="100" value="${state.m4.R1}" oninput="updateM4('R1', parseFloat(this.value))">
+            </div>
+
+            <div id="ctrl-m4-g">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-ecotec-orange">Crecimiento Porcentual (g %):</span>
+                <span class="font-mono font-bold text-ecotec-orange" id="val-m4-g">5.0%</span>
+              </div>
+              <input type="range" class="accent-orange" id="rng-m4-g" min="0" max="20" step="0.5" value="${state.m4.g}" oninput="updateM4('g', parseFloat(this.value))">
+            </div>
+
+            <div id="ctrl-m4-G" class="hidden">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-ecotec-orange">Incremento Monetario (G $):</span>
+                <span class="font-mono font-bold text-ecotec-orange" id="val-m4-G">$50.00</span>
+              </div>
+              <input type="range" class="accent-orange" id="rng-m4-G" min="10" max="1000" step="10" value="${state.m4.G}" oninput="updateM4('G', parseFloat(this.value))">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Tasa de Descuento (i %):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m4-i">10.0%</span>
+              </div>
+              <input type="range" id="rng-m4-i" min="0.5" max="25" step="0.5" value="${state.m4.i}" oninput="updateM4('i', parseFloat(this.value))">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Número de Periodos (n):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m4-n">5 periodos</span>
+              </div>
+              <input type="range" id="rng-m4-n" min="2" max="15" step="1" value="${state.m4.n}" oninput="updateM4('n', parseInt(this.value))">
+            </div>
+
+            <div class="p-4 rounded-xl bg-gradient-to-br from-ecotec-navy to-ecotec-blue text-white shadow-md">
+              <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Valor Presente Total de la Serie (VP)</p>
+              <p class="text-3xl font-extrabold font-mono mt-1" id="res-m4-vp">$0.00</p>
+              <p class="text-xs text-blue-100 mt-1" id="res-m4-last"></p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm">
+              <h3 class="text-sm font-bold text-ecotec-navy mb-2">Flujo Nominal (R<sub>t</sub>) vs. Valor Presente Descontado por Periodo</h3>
+              <canvas id="canvas-m4" data-height="245"></canvas>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm space-y-3">
+              <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider">Fórmula Aplicada</h3>
+              <div class="p-3.5 rounded-xl bg-ecotec-light border-l-4 border-ecotec-cyan text-sm font-mono text-slate-800 overflow-x-auto" id="formula-m4"></div>
+              <p class="text-xs text-slate-600 leading-relaxed" id="explain-m4"></p>
+            </div>
+          </div>
+        </div>
+      `;
+      syncM4();
+    }
+
+    function setPresetM4(mode) {
+      if (mode === 'geo') {
+        state.m4 = { type: 'geometric', R1: 10000, i: 10, g: 5, G: 50, n: 5 };
+      } else {
+        state.m4 = { type: 'arithmetic', R1: 200, i: 2, g: 5, G: 50, n: 6 };
+      }
+      renderModule4();
+    }
+
+    function updateM4(key, val) {
+      state.m4[key] = val;
+      syncM4();
+    }
+
+    function syncM4() {
+      const { type, R1, i, g, G, n } = state.m4;
+      document.getElementById('btn-m4-geo').className = `py-2 px-3 rounded-xl text-xs font-bold border transition ${type === 'geometric' ? 'bg-ecotec-navy text-white border-ecotec-navy' : 'bg-slate-50 text-slate-600 border-slate-200'}`;
+      document.getElementById('btn-m4-ari').className = `py-2 px-3 rounded-xl text-xs font-bold border transition ${type === 'arithmetic' ? 'bg-ecotec-navy text-white border-ecotec-navy' : 'bg-slate-50 text-slate-600 border-slate-200'}`;
+
+      document.getElementById('ctrl-m4-g').style.display = type === 'geometric' ? 'block' : 'none';
+      document.getElementById('ctrl-m4-G').style.display = type === 'arithmetic' ? 'block' : 'none';
+
+      document.getElementById('val-m4-R1').textContent = fmtUSD(R1);
+      document.getElementById('val-m4-g').textContent = `${g.toFixed(1)}%`;
+      document.getElementById('val-m4-G').textContent = fmtUSD(G);
+      document.getElementById('val-m4-i').textContent = `${i.toFixed(1)}%`;
+      document.getElementById('val-m4-n').textContent = `${n} periodos`;
+
+      const rate = i / 100;
+      const growth = g / 100;
+      let vp = 0;
+      const flows = [];
+
+      if (type === 'geometric') {
+        if (Math.abs(rate - growth) < 1e-6) {
+          vp = (n * R1) / (1 + rate);
+          document.getElementById('formula-m4').innerHTML = `
+            <div><strong>Caso especial (i = g):</strong> VP = <span class="math-frac"><span class="num">n · R<sub>1</sub></span><span class="den">1 + i</span></span> = <span class="math-frac"><span class="num">${n} · ${R1.toLocaleString()}</span><span class="den">1 + ${rate.toFixed(3)}</span></span> = <strong>${fmtUSD(vp)}</strong></div>
+          `;
+        } else {
+          vp = (R1 / (rate - growth)) * (1 - Math.pow((1 + growth) / (1 + rate), n));
+          document.getElementById('formula-m4').innerHTML = `
+            <div>VP = <span class="math-frac"><span class="num">R<sub>1</sub></span><span class="den">i - g</span></span> · [ 1 - (<span class="math-frac"><span class="num">1 + g</span><span class="den">1 + i</span></span>)<sup>n</sup> ]</div>
+            <div class="mt-2 text-ecotec-navy">VP = <span class="math-frac"><span class="num">${R1.toLocaleString()}</span><span class="den">${rate.toFixed(3)} - ${growth.toFixed(3)}</span></span> · [ 1 - (<span class="math-frac"><span class="num">${(1+growth).toFixed(3)}</span><span class="den">${(1+rate).toFixed(3)}</span></span>)<sup>${n}</sup> ] = <strong>${fmtUSD(vp)}</strong></div>
+          `;
+        }
+        document.getElementById('explain-m4').textContent = 'En un gradiente geométrico, cada flujo crece a una tasa porcentual constante g respecto al flujo inmediatamente anterior: R_t = R_1 · (1 + g)^(t-1).';
+        for (let t = 1; t <= n; t++) {
+          const ft = R1 * Math.pow(1 + growth, t - 1);
+          flows.push({ t, nominal: ft, pv: ft * Math.pow(1 + rate, -t) });
+        }
+      } else {
+        const term1 = R1 * ((1 - Math.pow(1 + rate, -n)) / rate);
+        const term2 = (G / rate) * (((1 - Math.pow(1 + rate, -n)) / rate) - n * Math.pow(1 + rate, -n));
+        vp = term1 + term2;
+        document.getElementById('formula-m4').innerHTML = `
+          <div>VP = R<sub>1</sub>[<span class="math-frac"><span class="num">1 - (1 + i)<sup>-n</sup></span><span class="den">i</span></span>] + <span class="math-frac"><span class="num">G</span><span class="den">i</span></span>[<span class="math-frac"><span class="num">1 - (1 + i)<sup>-n</sup></span><span class="den">i</span></span> - n(1 + i)<sup>-n</sup>]</div>
+          <div class="mt-2 text-ecotec-navy">VP = ${fmtUSD(term1)} + ${fmtUSD(term2)} = <strong>${fmtUSD(vp)}</strong></div>
+        `;
+        document.getElementById('explain-m4').textContent = 'En un gradiente aritmético, cada pago aumenta en una cantidad monetaria fija G respecto al anterior: R_t = R_1 + (t - 1)·G.';
+        for (let t = 1; t <= n; t++) {
+          const ft = R1 + (t - 1) * G;
+          flows.push({ t, nominal: ft, pv: ft * Math.pow(1 + rate, -t) });
+        }
+      }
+
+      document.getElementById('res-m4-vp').textContent = fmtUSD(vp);
+      document.getElementById('res-m4-last').textContent = `Flujo en periodo ${n} (R_${n}): ${fmtUSD(flows[flows.length - 1].nominal)}`;
+
+      // Canvas de barras agrupadas
+      const setup = setupCanvas('canvas-m4');
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+      ctx.clearRect(0, 0, width, height);
+
+      const pad = { top: 28, right: 20, bottom: 32, left: 60 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+      const maxBar = Math.max(...flows.map(f => Math.max(f.nominal, f.pv))) * 1.12;
+
+      // Grid
+      ctx.strokeStyle = '#E2E8F0';
+      for (let gIdx = 0; gIdx <= 4; gIdx++) {
+        const y = pad.top + (plotH * gIdx) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+        ctx.fillStyle = '#64748B';
+        ctx.font = '10px JetBrains Mono';
+        ctx.textAlign = 'right';
+        ctx.fillText('$' + Math.round(maxBar * (1 - gIdx / 4)).toLocaleString(), pad.left - 6, y + 3);
+      }
+
+      const groupW = plotW / n;
+      const barW = Math.min(24, groupW * 0.34);
+
+      flows.forEach((f, idx) => {
+        const cx = pad.left + groupW * idx + groupW / 2;
+        const hNom = (f.nominal / maxBar) * plotH;
+        const hPv = (f.pv / maxBar) * plotH;
+
+        // Barra Nominal (Celeste ECOTEC)
+        ctx.fillStyle = '#009FE3';
+        ctx.fillRect(cx - barW - 1, pad.top + plotH - hNom, barW, hNom);
+
+        // Barra VP descontado (Azul Marino ECOTEC)
+        ctx.fillStyle = '#0D3B8E';
+        ctx.fillRect(cx + 1, pad.top + plotH - hPv, barW, hPv);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '10px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText(`t=${f.t}`, cx, height - 10);
+      });
+
+      // Leyenda
+      ctx.fillStyle = '#009FE3';
+      ctx.fillRect(pad.left, 8, 10, 10);
+      ctx.fillStyle = '#1E293B';
+      ctx.font = 'bold 11px Inter';
+      ctx.textAlign = 'left';
+      ctx.fillText('Flujo Futuro (Rt)', pad.left + 14, 17);
+
+      ctx.fillStyle = '#0D3B8E';
+      ctx.fillRect(pad.left + 135, 8, 10, 10);
+      ctx.fillStyle = '#1E293B';
+      ctx.fillText('Valor Presente Descontado', pad.left + 149, 17);
+    }
+
+    // =========================================================================
+    // MÓDULO 5: SISTEMAS DE AMORTIZACIÓN (FRANCÉS VS ALEMÁN)
+    // =========================================================================
+    function renderModule5() {
+      document.getElementById('preset-buttons').innerHTML = `
+        <button onclick="setPresetM5('french')" class="px-3 py-1.5 rounded-xl bg-ecotec-orange text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          Ej. 5 Sec. 2 (Francés: $15,000, 3m, 2%)
+        </button>
+        <button onclick="setPresetM5('german')" class="px-3 py-1.5 rounded-xl bg-ecotec-blue text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          Ej. 6 Sec. 2 (Alemán: $6,000, 3m, 1%)
+        </button>
+      `;
+
+      document.getElementById('module-body').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider border-b border-slate-100 pb-2">Esquema de Crédito</h3>
+            
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="updateM5('system', 'french')" id="btn-m5-french" class="py-2 px-2 rounded-xl text-xs font-bold border">Francés</button>
+              <button onclick="updateM5('system', 'german')" id="btn-m5-german" class="py-2 px-2 rounded-xl text-xs font-bold border">Alemán</button>
+              <button onclick="updateM5('system', 'compare')" id="btn-m5-compare" class="py-2 px-2 rounded-xl text-xs font-bold border">Comparar</button>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Monto del Préstamo (C):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m5-C">$15,000.00</span>
+              </div>
+              <input type="range" id="rng-m5-C" min="1000" max="50000" step="1000" value="${state.m5.C}" oninput="updateM5('C', parseFloat(this.value))">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Plazo (n periodos):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m5-n">6 meses</span>
+              </div>
+              <input type="range" id="rng-m5-n" min="2" max="18" step="1" value="${state.m5.n}" oninput="updateM5('n', parseInt(this.value))">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Tasa Periódica (i %):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m5-i">2.00%</span>
+              </div>
+              <input type="range" id="rng-m5-i" min="0.5" max="10" step="0.25" value="${state.m5.i}" oninput="updateM5('i', parseFloat(this.value))">
+            </div>
+
+            <div class="p-4 rounded-xl bg-gradient-to-br from-ecotec-navy to-ecotec-blue text-white shadow-md space-y-1" id="summary-m5"></div>
+
+            <div class="p-3.5 rounded-xl bg-ecotec-light border-l-4 border-ecotec-navy text-xs font-mono text-slate-800 space-y-1" id="formula-m5"></div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-6">
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm">
+              <h3 class="text-sm font-bold text-ecotec-navy mb-2" id="chart-title-m5">Desglose de Cuota: Abono a Capital (A<sub>t</sub>) vs. Interés (I<sub>t</sub>)</h3>
+              <canvas id="canvas-m5" data-height="220"></canvas>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm">
+              <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider mb-3">Tabla de Amortización Dinámica</h3>
+              <div class="overflow-x-auto max-h-72 rounded-xl border border-slate-200">
+                <table class="w-full text-xs text-right font-mono">
+                  <thead class="bg-ecotec-navy text-white sticky top-0" id="thead-m5"></thead>
+                  <tbody class="divide-y divide-slate-100" id="tbody-m5"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      syncM5();
+    }
+
+    function setPresetM5(type) {
+      if (type === 'french') {
+        state.m5 = { system: 'french', C: 15000, n: 3, i: 2.0 };
+      } else {
+        state.m5 = { system: 'german', C: 6000, n: 3, i: 1.0 };
+      }
+      renderModule5();
+    }
+
+    function updateM5(key, val) {
+      state.m5[key] = val;
+      syncM5();
+    }
+
+    function buildAmortizationSchedules(C, n, rate) {
+      // Francés
+      const french = [];
+      const R_fixed = (C * rate) / (1 - Math.pow(1 + rate, -n));
+      let balF = C;
+      let totIntF = 0;
+      for (let t = 1; t <= n; t++) {
+        const interest = balF * rate;
+        const principal = R_fixed - interest;
+        balF = Math.max(0, balF - principal);
+        totIntF += interest;
+        french.push({ t, quota: R_fixed, interest, principal, balance: balF });
+      }
+
+      // Alemán
+      const german = [];
+      const A_fixed = C / n;
+      let balG = C;
+      let totIntG = 0;
+      for (let t = 1; t <= n; t++) {
+        const interest = balG * rate;
+        const quota = A_fixed + interest;
+        balG = Math.max(0, balG - A_fixed);
+        totIntG += interest;
+        german.push({ t, quota, interest, principal: A_fixed, balance: balG });
+      }
+      return { french, german, totIntF, totIntG, R_fixed, A_fixed };
+    }
+
+    function syncM5() {
+      const { system, C, n, i } = state.m5;
+      ['french', 'german', 'compare'].forEach(s => {
+        document.getElementById(`btn-m5-${s}`).className = `py-2 px-2 rounded-xl text-xs font-bold border transition ${system === s ? 'bg-ecotec-navy text-white border-ecotec-navy' : 'bg-slate-50 text-slate-600 border-slate-200'}`;
+      });
+
+      document.getElementById('val-m5-C').textContent = fmtUSD(C);
+      document.getElementById('val-m5-n').textContent = `${n} periodos`;
+      document.getElementById('val-m5-i').textContent = `${i.toFixed(2)}%`;
+
+      const rate = i / 100;
+      const { french, german, totIntF, totIntG, R_fixed, A_fixed } = buildAmortizationSchedules(C, n, rate);
+
+      if (system === 'french') {
+        document.getElementById('summary-m5').innerHTML = `
+          <p class="text-xs uppercase text-blue-200 font-semibold">Cuota Nivelada Fija (R)</p>
+          <p class="text-2xl font-extrabold font-mono">${fmtUSD(R_fixed)}</p>
+          <p class="text-xs text-blue-100">Abono Capital Mes 1 (A<sub>1</sub>): <strong>${fmtUSD(french[0].principal)}</strong></p>
+          <p class="text-xs text-blue-100">Interés Total Pagado: <strong>${fmtUSD(totIntF)}</strong></p>
+        `;
+        document.getElementById('formula-m5').innerHTML = `
+          <div><strong>Cuota Fija:</strong> R = (C · i) / [1 - (1 + i)<sup>-n</sup>]</div>
+          <div><strong>Interés:</strong> I<sub>t</sub> = Saldo<sub>t-1</sub> · i</div>
+          <div><strong>Abono Capital:</strong> A<sub>t</sub> = R - I<sub>t</sub> (creciente)</div>
+        `;
+      } else if (system === 'german') {
+        document.getElementById('summary-m5').innerHTML = `
+          <p class="text-xs uppercase text-blue-200 font-semibold">Abono Fijo a Capital (A)</p>
+          <p class="text-2xl font-extrabold font-mono">${fmtUSD(A_fixed)}</p>
+          <p class="text-xs text-blue-100">Cuota 1: <strong>${fmtUSD(german[0].quota)}</strong> → Cuota ${n}: <strong>${fmtUSD(german[n-1].quota)}</strong></p>
+          <p class="text-xs text-blue-100">Interés Total Pagado: <strong>${fmtUSD(totIntG)}</strong></p>
+        `;
+        document.getElementById('formula-m5').innerHTML = `
+          <div><strong>Abono Constante:</strong> A = C / n = ${fmtUSD(A_fixed)}</div>
+          <div><strong>Saldo:</strong> Saldo<sub>t-1</sub> = C - (t - 1)·A</div>
+          <div><strong>Cuota Decreciente:</strong> R<sub>t</sub> = A + I<sub>t</sub></div>
+        `;
+      } else {
+        document.getElementById('summary-m5').innerHTML = `
+          <p class="text-xs uppercase text-blue-200 font-semibold">Comparativa de Intereses Totales</p>
+          <p class="text-sm font-mono mt-1">Francés: <strong>${fmtUSD(totIntF)}</strong></p>
+          <p class="text-sm font-mono">Alemán: <strong>${fmtUSD(totIntG)}</strong></p>
+          <p class="text-xs text-orange-300 font-bold mt-1">Ahorro con Alemán: ${fmtUSD(totIntF - totIntG)}</p>
+        `;
+        document.getElementById('formula-m5').innerHTML = `
+          <div><strong>Regla General:</strong> R<sub>t</sub> = A<sub>t</sub> + I<sub>t</sub></div>
+          <div class="text-slate-600 font-sans mt-1">El sistema Alemán amortiza capital más rápido al inicio, generando menor interés total acumulado que el sistema Francés.</div>
+        `;
+      }
+
+      // Render Tabla
+      const thead = document.getElementById('thead-m5');
+      const tbody = document.getElementById('tbody-m5');
+
+      if (system === 'compare') {
+        thead.innerHTML = `
+          <tr>
+            <th class="px-3 py-2.5 text-center">Período</th>
+            <th class="px-3 py-2.5">Cuota Francés</th>
+            <th class="px-3 py-2.5">Saldo Francés</th>
+            <th class="px-3 py-2.5">Cuota Alemán</th>
+            <th class="px-3 py-2.5">Saldo Alemán</th>
+          </tr>
+        `;
+        tbody.innerHTML = french.map((f, idx) => {
+          const g = german[idx];
+          return `
+            <tr class="hover:bg-ecotec-light transition">
+              <td class="px-3 py-2 text-center font-bold text-ecotec-navy">${f.t}</td>
+              <td class="px-3 py-2">${fmtUSD(f.quota)}</td>
+              <td class="px-3 py-2 text-slate-500">${fmtUSD(f.balance)}</td>
+              <td class="px-3 py-2 font-semibold text-ecotec-blue">${fmtUSD(g.quota)}</td>
+              <td class="px-3 py-2 text-slate-500">${fmtUSD(g.balance)}</td>
+            </tr>
+          `;
+        }).join('');
+      } else {
+        const rows = system === 'french' ? french : german;
+        thead.innerHTML = `
+          <tr>
+            <th class="px-3 py-2.5 text-center">Período (t)</th>
+            <th class="px-3 py-2.5">Cuota Total (R<sub>t</sub>)</th>
+            <th class="px-3 py-2.5">Interés (I<sub>t</sub>)</th>
+            <th class="px-3 py-2.5">Abono Capital (A<sub>t</sub>)</th>
+            <th class="px-3 py-2.5">Saldo Insoluto</th>
+          </tr>
+        `;
+        tbody.innerHTML = rows.map(r => `
+          <tr class="hover:bg-ecotec-light transition">
+            <td class="px-3 py-2 text-center font-bold text-ecotec-navy">${r.t}</td>
+            <td class="px-3 py-2 font-semibold">${fmtUSD(r.quota)}</td>
+            <td class="px-3 py-2 text-ecotec-orange">${fmtUSD(r.interest)}</td>
+            <td class="px-3 py-2 text-ecotec-blue font-semibold">${fmtUSD(r.principal)}</td>
+            <td class="px-3 py-2 text-slate-600">${fmtUSD(r.balance)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Dibujar Canvas
+      const setup = setupCanvas('canvas-m5');
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+      ctx.clearRect(0, 0, width, height);
+
+      const pad = { top: 28, right: 20, bottom: 28, left: 60 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+      const maxVal = Math.max(french[0].quota, german[0].quota) * 1.12;
+
+      ctx.strokeStyle = '#E2E8F0';
+      for (let gIdx = 0; gIdx <= 4; gIdx++) {
+        const y = pad.top + (plotH * gIdx) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+        ctx.fillStyle = '#64748B';
+        ctx.font = '10px JetBrains Mono';
+        ctx.textAlign = 'right';
+        ctx.fillText('$' + Math.round(maxVal * (1 - gIdx / 4)).toLocaleString(), pad.left - 6, y + 3);
+      }
+
+      const groupW = plotW / n;
+
+      if (system === 'compare') {
+        const barW = Math.min(22, groupW * 0.34);
+        french.forEach((f, idx) => {
+          const g = german[idx];
+          const cx = pad.left + groupW * idx + groupW / 2;
+          const hF = (f.quota / maxVal) * plotH;
+          const hG = (g.quota / maxVal) * plotH;
+
+          ctx.fillStyle = '#0D3B8E';
+          ctx.fillRect(cx - barW - 1, pad.top + plotH - hF, barW, hF);
+
+          ctx.fillStyle = '#F39200';
+          ctx.fillRect(cx + 1, pad.top + plotH - hG, barW, hG);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '10px Inter';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${f.t}`, cx, height - 9);
+        });
+
+        ctx.fillStyle = '#0D3B8E'; ctx.fillRect(pad.left, 8, 10, 10);
+        ctx.fillStyle = '#1E293B'; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'left';
+        ctx.fillText('Cuota Francés (Fija)', pad.left + 14, 17);
+
+        ctx.fillStyle = '#F39200'; ctx.fillRect(pad.left + 150, 8, 10, 10);
+        ctx.fillStyle = '#1E293B';
+        ctx.fillText('Cuota Alemán (Decreciente)', pad.left + 164, 17);
+      } else {
+        const rows = system === 'french' ? french : german;
+        const barW = Math.min(34, groupW * 0.55);
+        rows.forEach((r, idx) => {
+          const cx = pad.left + groupW * idx + groupW / 2;
+          const hCap = (r.principal / maxVal) * plotH;
+          const hInt = (r.interest / maxVal) * plotH;
+
+          // Base: Abono a capital
+          ctx.fillStyle = '#0D3B8E';
+          ctx.fillRect(cx - barW / 2, pad.top + plotH - hCap, barW, hCap);
+
+          // Tope apilado: Interés
+          ctx.fillStyle = '#F39200';
+          ctx.fillRect(cx - barW / 2, pad.top + plotH - hCap - hInt, barW, hInt);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '10px Inter';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${r.t}`, cx, height - 9);
+        });
+
+        ctx.fillStyle = '#0D3B8E'; ctx.fillRect(pad.left, 8, 10, 10);
+        ctx.fillStyle = '#1E293B'; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'left';
+        ctx.fillText('Abono a Capital (At)', pad.left + 14, 17);
+
+        ctx.fillStyle = '#F39200'; ctx.fillRect(pad.left + 155, 8, 10, 10);
+        ctx.fillStyle = '#1E293B';
+        ctx.fillText('Interés del Periodo (It)', pad.left + 169, 17);
+      }
+    }
+
+    // =========================================================================
+    // MÓDULO 6: VALUACIÓN Y RENDIMIENTO DE BONOS
+    // =========================================================================
+    function renderModule6() {
+      document.getElementById('preset-buttons').innerHTML = `
+        <button onclick="setPresetM6('coupon')" class="px-3.5 py-2 rounded-xl bg-ecotec-orange text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          ⚡ Ej. 7 Sec. 2 (Bono Cupón: M=$1,000, 8% vs YTM 10%)
+        </button>
+        <button onclick="setPresetM6('zero')" class="px-3.5 py-2 rounded-xl bg-ecotec-blue text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          📘 Ej. 8 Sec. 2 (Cupón Cero: M=$5,000, P=$3,800, 3 años)
+        </button>
+      `;
+
+      document.getElementById('module-body').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider border-b border-slate-100 pb-2">Características del Título</h3>
+            
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="updateM6('bondType', 'coupon')" id="btn-m6-coupon" class="py-2 px-3 rounded-xl text-xs font-bold border">Bono con Cupón (Precio P)</button>
+              <button onclick="updateM6('bondType', 'zero')" id="btn-m6-zero" class="py-2 px-3 rounded-xl text-xs font-bold border">Cupón Cero (Rendimiento i)</button>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Valor Nominal / Redención (M):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m6-M">$1,000.00</span>
+              </div>
+              <input type="range" id="rng-m6-M" min="500" max="10000" step="500" value="${state.m6.M}" oninput="updateM6('M', parseFloat(this.value))">
+            </div>
+
+            <div id="ctrl-m6-coupon">
+              <div class="space-y-4">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-slate-600">Tasa Cupón Anual (%):</span>
+                    <span class="font-mono font-bold text-ecotec-blue" id="val-m6-c">8.00%</span>
+                  </div>
+                  <input type="range" id="rng-m6-c" min="1" max="18" step="0.5" value="${state.m6.couponRate}" oninput="updateM6('couponRate', parseFloat(this.value))">
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-ecotec-orange">Rendimiento Mercado YTM Anual (%):</span>
+                    <span class="font-mono font-bold text-ecotec-orange" id="val-m6-ytm">10.00%</span>
+                  </div>
+                  <input type="range" class="accent-orange" id="rng-m6-ytm" min="1" max="18" step="0.5" value="${state.m6.ytm}" oninput="updateM6('ytm', parseFloat(this.value))">
+                </div>
+              </div>
+            </div>
+
+            <div id="ctrl-m6-zero" class="hidden">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-ecotec-orange">Precio Pagado en Mercado (P):</span>
+                <span class="font-mono font-bold text-ecotec-orange" id="val-m6-zp">$3,800.00</span>
+              </div>
+              <input type="range" class="accent-orange" id="rng-m6-zp" min="200" max="9500" step="100" value="${state.m6.zeroPrice}" oninput="updateM6('zeroPrice', parseFloat(this.value))">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Plazo al Vencimiento (años):</span>
+                <span class="font-mono font-bold text-ecotec-navy" id="val-m6-years">2 años</span>
+              </div>
+              <input type="range" id="rng-m6-years" min="1" max="10" step="1" value="${state.m6.years}" oninput="updateM6('years', parseInt(this.value))">
+            </div>
+
+            <!-- Badge estado de cotización -->
+            <div id="badge-m6-status" class="p-3 rounded-xl text-center text-xs font-extrabold uppercase tracking-wider border"></div>
+
+            <div class="p-4 rounded-xl bg-gradient-to-br from-ecotec-navy to-ecotec-blue text-white shadow-md">
+              <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold" id="res-m6-lbl">Precio de Mercado del Bono (P)</p>
+              <p class="text-3xl font-extrabold font-mono mt-1" id="res-m6-val">$0.00</p>
+              <p class="text-xs text-blue-100 mt-1" id="res-m6-sub"></p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm">
+              <h3 class="text-sm font-bold text-ecotec-navy mb-2" id="chart-title-m6">Valor Presente de Cupones y Redención del Nominal</h3>
+              <canvas id="canvas-m6" data-height="235"></canvas>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm space-y-3">
+              <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider">Fórmula de Valuación y Regla de Cotización</h3>
+              <div class="p-3.5 rounded-xl bg-ecotec-light border-l-4 border-ecotec-navy text-sm font-mono text-slate-800 overflow-x-auto" id="formula-m6"></div>
+              <p class="text-xs text-slate-600 leading-relaxed" id="explain-m6"></p>
+            </div>
+          </div>
+        </div>
+      `;
+      syncM6();
+    }
+
+    function setPresetM6(type) {
+      if (type === 'coupon') {
+        state.m6 = { bondType: 'coupon', M: 1000, couponRate: 8.0, ytm: 10.0, years: 2, freq: 2, zeroPrice: 800 };
+      } else {
+        state.m6 = { bondType: 'zero', M: 5000, couponRate: 0, ytm: 10, years: 3, freq: 1, zeroPrice: 3800 };
+      }
+      renderModule6();
+    }
+
+    function updateM6(key, val) {
+      state.m6[key] = val;
+      if (key === 'M' && state.m6.zeroPrice >= val) {
+        state.m6.zeroPrice = Math.round(val * 0.75);
+      }
+      syncM6();
+    }
+
+    function syncM6() {
+      const { bondType, M, couponRate, ytm, years, freq, zeroPrice } = state.m6;
+      document.getElementById('btn-m6-coupon').className = `py-2 px-3 rounded-xl text-xs font-bold border transition ${bondType === 'coupon' ? 'bg-ecotec-navy text-white border-ecotec-navy' : 'bg-slate-50 text-slate-600 border-slate-200'}`;
+      document.getElementById('btn-m6-zero').className = `py-2 px-3 rounded-xl text-xs font-bold border transition ${bondType === 'zero' ? 'bg-ecotec-navy text-white border-ecotec-navy' : 'bg-slate-50 text-slate-600 border-slate-200'}`;
+
+      document.getElementById('ctrl-m6-coupon').style.display = bondType === 'coupon' ? 'block' : 'none';
+      document.getElementById('ctrl-m6-zero').style.display = bondType === 'zero' ? 'block' : 'none';
+
+      document.getElementById('val-m6-M').textContent = fmtUSD(M);
+      document.getElementById('val-m6-c').textContent = `${couponRate.toFixed(2)}% anual (${(couponRate/2).toFixed(2)}% sem.)`;
+      document.getElementById('val-m6-ytm').textContent = `${ytm.toFixed(2)}% anual (${(ytm/2).toFixed(2)}% sem.)`;
+      document.getElementById('val-m6-years').textContent = `${years} años`;
+
+      const zpInput = document.getElementById('rng-m6-zp');
+      if (zpInput) {
+        zpInput.max = Math.max(500, M - 100);
+        zpInput.value = Math.min(zeroPrice, M - 100);
+        document.getElementById('val-m6-zp').textContent = fmtUSD(parseFloat(zpInput.value));
+      }
+
+      const badge = document.getElementById('badge-m6-status');
+      const setup = setupCanvas('canvas-m6');
+
+      if (bondType === 'coupon') {
+        const n = years * freq;
+        const cPer = (couponRate / 100) / freq;
+        const iPer = (ytm / 100) / freq;
+        const C_cup = M * cPer;
+
+        const pvCoupons = C_cup * ((1 - Math.pow(1 + iPer, -n)) / iPer);
+        const pvNominal = M * Math.pow(1 + iPer, -n);
+        const price = pvCoupons + pvNominal;
+
+        if (Math.abs(couponRate - ytm) < 0.01) {
+          badge.className = 'p-3 rounded-xl text-center text-xs font-extrabold uppercase tracking-wider border bg-blue-50 text-ecotec-navy border-blue-200';
+          badge.textContent = '⚖️ Cotiza A LA PAR (P = M)';
+        } else if (couponRate < ytm) {
+          badge.className = 'p-3 rounded-xl text-center text-xs font-extrabold uppercase tracking-wider border bg-orange-50 text-orange-700 border-orange-200';
+          badge.textContent = '📉 Cotiza CON DESCUENTO (P < M)';
+        } else {
+          badge.className = 'p-3 rounded-xl text-center text-xs font-extrabold uppercase tracking-wider border bg-emerald-50 text-emerald-700 border-emerald-200';
+          badge.textContent = '📈 Cotiza CON PRIMA (P > M)';
+        }
+
+        document.getElementById('res-m6-lbl').textContent = 'Precio de Mercado del Bono (P)';
+        document.getElementById('res-m6-val').textContent = fmtUSD(price);
+        document.getElementById('res-m6-sub').textContent = `Cupón semestral: ${fmtUSD(C_cup)} | n = ${n} semestres`;
+
+        document.getElementById('formula-m6').innerHTML = `
+          <div>P = C<sub>cupón</sub> · [<span class="math-frac"><span class="num">1 - (1 + i)<sup>-n</sup></span><span class="den">i</span></span>] + M · (1 + i)<sup>-n</sup></div>
+          <div class="mt-2 text-ecotec-navy">P = ${fmtUSD(pvCoupons)} + ${fmtUSD(pvNominal)} = <strong>${fmtUSD(price)}</strong></div>
+        `;
+        document.getElementById('explain-m6').textContent = 'Relación inversa tasa-precio: cuando la tasa exigida por el mercado (YTM) supera a la tasa cupón del bono, el precio cae por debajo del nominal (descuento) para compensar al inversionista.';
+
+        if (setup) {
+          const { ctx, width, height } = setup;
+          ctx.clearRect(0, 0, width, height);
+          const pad = { top: 28, right: 20, bottom: 28, left: 60 };
+          const plotW = width - pad.left - pad.right;
+          const plotH = height - pad.top - pad.bottom;
+          const maxBar = (M + C_cup) * 1.1;
+
+          ctx.strokeStyle = '#E2E8F0';
+          for (let g = 0; g <= 4; g++) {
+            const y = pad.top + (plotH * g) / 4;
+            ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+            ctx.fillStyle = '#64748B'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'right';
+            ctx.fillText('$' + Math.round(maxBar * (1 - g / 4)), pad.left - 6, y + 3);
+          }
+
+          const stepW = plotW / n;
+          const bW = Math.min(28, stepW * 0.55);
+          for (let t = 1; t <= n; t++) {
+            const cx = pad.left + stepW * (t - 1) + stepW / 2;
+            const pvC = C_cup * Math.pow(1 + iPer, -t);
+            const pvM = t === n ? pvNominal : 0;
+            const hC = (pvC / maxBar) * plotH;
+            const hM = (pvM / maxBar) * plotH;
+
+            ctx.fillStyle = '#009FE3';
+            ctx.fillRect(cx - bW / 2, pad.top + plotH - hC, bW, hC);
+            if (hM > 0) {
+              ctx.fillStyle = '#0D3B8E';
+              ctx.fillRect(cx - bW / 2, pad.top + plotH - hC - hM, bW, hM);
+            }
+            ctx.fillStyle = '#475569'; ctx.font = '10px Inter'; ctx.textAlign = 'center';
+            ctx.fillText(`S${t}`, cx, height - 9);
+          }
+
+          ctx.fillStyle = '#009FE3'; ctx.fillRect(pad.left, 8, 10, 10);
+          ctx.fillStyle = '#1E293B'; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'left';
+          ctx.fillText('VP Cupón Semestral', pad.left + 14, 17);
+
+          ctx.fillStyle = '#0D3B8E'; ctx.fillRect(pad.left + 150, 8, 10, 10);
+          ctx.fillStyle = '#1E293B';
+          ctx.fillText('VP Redención Nominal (M)', pad.left + 164, 17);
+        }
+      } else {
+        const P_paid = Math.min(zeroPrice, M - 100);
+        const effRate = Math.pow(M / P_paid, 1 / years) - 1;
+        badge.className = 'p-3 rounded-xl text-center text-xs font-extrabold uppercase tracking-wider border bg-orange-50 text-orange-700 border-orange-200';
+        badge.textContent = `🏷️ Bono Cupón Cero • Descuento: ${fmtUSD(M - P_paid)}`;
+
+        document.getElementById('res-m6-lbl').textContent = 'Rendimiento Efectivo Anual (YTM i)';
+        document.getElementById('res-m6-val').textContent = `${(effRate * 100).toFixed(2)}% anual`;
+        document.getElementById('res-m6-sub').textContent = `Ganancia de capital al vencimiento: ${fmtUSD(M - P_paid)}`;
+
+        document.getElementById('formula-m6').innerHTML = `
+          <div>i = (<span class="math-frac"><span class="num">M</span><span class="den">P</span></span>)<sup>1/n</sup> - 1</div>
+          <div class="mt-2 text-ecotec-navy">i = (<span class="math-frac"><span class="num">${M.toLocaleString()}</span><span class="den">${P_paid.toLocaleString()}</span></span>)<sup>1/${years}</sup> - 1 = (${(M/P_paid).toFixed(4)})<sup>${(1/years).toFixed(4)}</sup> - 1 = <strong>${(effRate * 100).toFixed(2)}%</strong></div>
+        `;
+        document.getElementById('explain-m6').textContent = 'Un bono cupón cero no realiza pagos periódicos de interés; se compra con descuento por debajo de su valor nominal M y su rentabilidad proviene exclusivamente de la diferencia entre M y P.';
+
+        if (setup) {
+          const { ctx, width, height } = setup;
+          ctx.clearRect(0, 0, width, height);
+          const pad = { top: 28, right: 30, bottom: 28, left: 65 };
+          const plotW = width - pad.left - pad.right;
+          const plotH = height - pad.top - pad.bottom;
+          const maxBar = M * 1.12;
+
+          ctx.strokeStyle = '#E2E8F0';
+          for (let g = 0; g <= 4; g++) {
+            const y = pad.top + (plotH * g) / 4;
+            ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+            ctx.fillStyle = '#64748B'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'right';
+            ctx.fillText('$' + Math.round(maxBar * (1 - g / 4)), pad.left - 6, y + 3);
+          }
+
+          const stepW = plotW / (years + 1);
+          const bW = Math.min(44, stepW * 0.5);
+          for (let t = 0; t <= years; t++) {
+            const cx = pad.left + stepW * t + stepW / 2;
+            const valT = P_paid * Math.pow(1 + effRate, t);
+            const h = (valT / maxBar) * plotH;
+            ctx.fillStyle = t === 0 ? '#F39200' : (t === years ? '#0D3B8E' : '#009FE3');
+            ctx.fillRect(cx - bW / 2, pad.top + plotH - h, bW, h);
+            ctx.fillStyle = '#1E293B'; ctx.font = 'bold 10px JetBrains Mono'; ctx.textAlign = 'center';
+            ctx.fillText('$' + Math.round(valT), cx, pad.top + plotH - h - 6);
+            ctx.fillStyle = '#475569'; ctx.font = '10px Inter';
+            ctx.fillText(t === 0 ? 'Compra (t=0)' : `Año ${t}`, cx, height - 9);
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // MÓDULO 7: INTERPOLACIÓN LINEAL (DESPEJE DE TASA EN ANUALIDADES)
+    // =========================================================================
+    function renderModule7() {
+      document.getElementById('preset-buttons').innerHTML = `
+        <button onclick="setPresetM7('exam')" class="px-3.5 py-2 rounded-xl bg-ecotec-orange text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          ⚡ Cargar Ejercicio Examen Sec. 3.3 ($18,600 contado, $1,860 inicial, 6 pagos $2,999)
+        </button>
+      `;
+
+      document.getElementById('module-body').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider border-b border-slate-100 pb-2">Datos del Crédito y Tanteo</h3>
+            
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Precio Contado ($)</label>
+                <input type="number" id="inp-m7-cash" value="${state.m7.cashPrice}" oninput="updateM7('cashPrice', parseFloat(this.value)||0)" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-mono font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pago Inicial ($)</label>
+                <input type="number" id="inp-m7-down" value="${state.m7.downPayment}" oninput="updateM7('downPayment', parseFloat(this.value)||0)" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-mono font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cuota Mensual R ($)</label>
+                <input type="number" id="inp-m7-R" value="${state.m7.R}" oninput="updateM7('R', parseFloat(this.value)||1)" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-mono font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Plazo n (meses)</label>
+                <input type="number" id="inp-m7-n" min="2" max="36" value="${state.m7.n}" oninput="updateM7('n', parseInt(this.value)||2)" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-mono font-bold">
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center text-xs">
+              <span class="font-semibold text-slate-600">Factor Objetivo (VP / R):</span>
+              <span class="font-mono font-extrabold text-ecotec-navy text-sm" id="val-m7-targetFactor">5.581861</span>
+            </div>
+
+            <!-- Sliders de tanteo i1 e i2 -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-ecotec-blue">Tasa Inferior de Tanteo i<sub>1</sub> (%):</span>
+                <span class="font-mono font-bold text-ecotec-blue" id="val-m7-i1">1.80%</span>
+              </div>
+              <input type="range" id="rng-m7-i1" min="0.2" max="8" step="0.1" value="${state.m7.i1}" oninput="updateM7('i1', parseFloat(this.value))">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-ecotec-orange">Tasa Superior de Tanteo i<sub>2</sub> (%):</span>
+                <span class="font-mono font-bold text-ecotec-orange" id="val-m7-i2">2.50%</span>
+              </div>
+              <input type="range" class="accent-orange" id="rng-m7-i2" min="0.5" max="10" step="0.1" value="${state.m7.i2}" oninput="updateM7('i2', parseFloat(this.value))">
+            </div>
+
+            <div id="alert-m7-bracket" class="p-2.5 rounded-xl text-xs font-semibold"></div>
+
+            <div class="p-4 rounded-xl bg-gradient-to-br from-ecotec-navy to-ecotec-blue text-white shadow-md">
+              <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Tasa Nominal Anual Cap. Mensual (j)</p>
+              <p class="text-3xl font-extrabold font-mono mt-1" id="res-m7-j">0.00%</p>
+              <p class="text-xs text-blue-100 mt-1" id="res-m7-i">Tasa efectiva mensual interpolada (i): 0.0000%</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm">
+              <h3 class="text-sm font-bold text-ecotec-navy mb-2">Curva Factor de Anualidad a<sub>n|i</sub> vs. Tasa i (Recta Secante)</h3>
+              <canvas id="canvas-m7" data-height="245"></canvas>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-ecotec-border p-5 shadow-sm space-y-3">
+              <h3 class="text-sm font-bold text-ecotec-navy uppercase tracking-wider">Fórmula de Interpolación Lineal</h3>
+              <div class="p-3.5 rounded-xl bg-ecotec-light border-l-4 border-ecotec-orange text-sm font-mono text-slate-800 overflow-x-auto" id="formula-m7"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      syncM7();
+    }
+
+    function setPresetM7() {
+      state.m7 = { cashPrice: 18600, downPayment: 1860, R: 2999, n: 6, freq: 12, i1: 1.8, i2: 2.5 };
+      renderModule7();
+    }
+
+    function updateM7(key, val) {
+      state.m7[key] = val;
+      if (state.m7.i2 <= state.m7.i1) {
+        state.m7.i2 = Number((state.m7.i1 + 0.2).toFixed(2));
+      }
+      syncM7();
+    }
+
+    function annuityFactor(rate, n) {
+      if (rate <= 0) return n;
+      return (1 - Math.pow(1 + rate, -n)) / rate;
+    }
+
+    function syncM7() {
+      const { cashPrice, downPayment, R, n, freq, i1, i2 } = state.m7;
+      const vp = Math.max(0, cashPrice - downPayment);
+      const targetFactor = vp / Math.max(1, R);
+
+      document.getElementById('val-m7-targetFactor').textContent = targetFactor.toFixed(6);
+      document.getElementById('val-m7-i1').textContent = `${i1.toFixed(2)}%`;
+      document.getElementById('val-m7-i2').textContent = `${i2.toFixed(2)}%`;
+      document.getElementById('rng-m7-i2').value = i2;
+
+      const r1 = i1 / 100;
+      const r2 = i2 / 100;
+      const f1 = annuityFactor(r1, n);
+      const f2 = annuityFactor(r2, n);
+
+      // Interpolación lineal
+      const iInterp = r1 + (r2 - r1) * ((f1 - targetFactor) / (f1 - f2));
+      const jNominal = iInterp * freq;
+
+      const bracketOk = targetFactor <= f1 && targetFactor >= f2;
+      const alertBox = document.getElementById('alert-m7-bracket');
+      if (bracketOk) {
+        alertBox.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        alertBox.textContent = `✅ ¡Intervalo válido! f(i₁)=${f1.toFixed(4)} ≥ ${targetFactor.toFixed(4)} ≥ f(i₂)=${f2.toFixed(4)}`;
+      } else {
+        alertBox.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+        alertBox.textContent = `⚠️ Ajusta i₁ e i₂ para encerrar el factor ${targetFactor.toFixed(4)} (actual: ${f1.toFixed(4)} a ${f2.toFixed(4)})`;
+      }
+
+      document.getElementById('res-m7-j').textContent = `${(jNominal * 100).toFixed(2)}% anual`;
+      document.getElementById('res-m7-i').textContent = `Tasa efectiva mensual interpolada (i): ${(iInterp * 100).toFixed(4)}%`;
+
+      document.getElementById('formula-m7').innerHTML = `
+        <div><strong>1. Saldo financiado:</strong> VP = ${fmtUSD(cashPrice)} - ${fmtUSD(downPayment)} = <strong>${fmtUSD(vp)}</strong> → Factor = VP/R = <strong>${targetFactor.toFixed(6)}</strong></div>
+        <div class="mt-1.5"><strong>2. Interpolación:</strong> i = i<sub>1</sub> + (i<sub>2</sub> - i<sub>1</sub>) · <span class="math-frac"><span class="num">f(i<sub>1</sub>) - Factor</span><span class="den">f(i<sub>1</sub>) - f(i<sub>2</sub>)</span></span></div>
+        <div class="mt-1.5 text-ecotec-navy">i = ${i1.toFixed(2)}% + (${i2.toFixed(2)}% - ${i1.toFixed(2)}%) · <span class="math-frac"><span class="num">${f1.toFixed(5)} - ${targetFactor.toFixed(5)}</span><span class="den">${f1.toFixed(5)} - ${f2.toFixed(5)}</span></span> = <strong>${(iInterp * 100).toFixed(4)}% mensual</strong></div>
+        <div class="mt-1.5 text-ecotec-orange font-bold"><strong>3. Tasa Nominal Anual:</strong> j = i × 12 = ${(iInterp * 100).toFixed(4)}% × 12 = ${(jNominal * 100).toFixed(2)}%</div>
+      `;
+
+      // Canvas curva de factor vs tasa
+      const setup = setupCanvas('canvas-m7');
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+      ctx.clearRect(0, 0, width, height);
+
+      const pad = { top: 24, right: 24, bottom: 32, left: 55 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      const minR = 0.002;
+      const maxR = Math.max(0.06, r2 * 1.3);
+      const maxF = annuityFactor(minR, n);
+      const minF = annuityFactor(maxR, n);
+
+      const getX = (r) => pad.left + ((r - minR) / (maxR - minR)) * plotW;
+      const getY = (f) => pad.top + plotH - ((f - minF) / (maxF - minF)) * plotH;
+
+      // Grid
+      ctx.strokeStyle = '#E2E8F0';
+      for (let g = 0; g <= 4; g++) {
+        const y = pad.top + (plotH * g) / 4;
+        ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+        const fVal = maxF - ((maxF - minF) * g) / 4;
+        ctx.fillStyle = '#64748B'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'right';
+        ctx.fillText(fVal.toFixed(2), pad.left - 6, y + 3);
+      }
+
+      // Eje X tasas
+      for (let g = 0; g <= 5; g++) {
+        const rVal = minR + ((maxR - minR) * g) / 5;
+        const x = getX(rVal);
+        ctx.fillStyle = '#64748B'; ctx.font = '10px Inter'; ctx.textAlign = 'center';
+        ctx.fillText((rVal * 100).toFixed(1) + '%', x, height - 10);
+      }
+
+      // Curva real del factor de anualidad
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let s = 0; s <= 60; s++) {
+        const r = minR + ((maxR - minR) * s) / 60;
+        const x = getX(r);
+        const y = getY(annuityFactor(r, n));
+        if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Recta secante de interpolación entre (r1, f1) y (r2, f2)
+      ctx.strokeStyle = '#009FE3';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(getX(r1), getY(f1));
+      ctx.lineTo(getX(r2), getY(f2));
+      ctx.stroke();
+
+      // Puntos extremos i1, i2
+      [
+        { r: r1, f: f1, color: '#0D3B8E', lbl: 'i₁' },
+        { r: r2, f: f2, color: '#F39200', lbl: 'i₂' }
+      ].forEach(pt => {
+        const px = getX(pt.r);
+        const py = getY(pt.f);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 11px Inter'; ctx.textAlign = 'left';
+        ctx.fillText(pt.lbl, px + 6, py - 4);
+      });
+
+      // Punto interpolado
+      if (iInterp >= minR && iInterp <= maxR && targetFactor >= minF && targetFactor <= maxF) {
+        const ix = getX(iInterp);
+        const iy = getY(targetFactor);
+        ctx.strokeStyle = '#F39200';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(pad.left, iy); ctx.lineTo(ix, iy); ctx.lineTo(ix, pad.top + plotH); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#DC2626';
+        ctx.beginPath(); ctx.arc(ix, iy, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#DC2626';
+        ctx.font = 'bold 11px JetBrains Mono';
+        ctx.textAlign = 'left';
+        ctx.fillText(`i = ${(iInterp * 100).toFixed(2)}%`, ix + 8, iy + 4);
+      }
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN Y EVENTO RESIZE
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      switch (state.activeModule) {
+        case 1: syncM1(); break;
+        case 2: syncM2(); break;
+        case 3: syncM3(); break;
+        case 4: syncM4(); break;
+        case 5: syncM5(); break;
+        case 6: syncM6(); break;
+        case 7: syncM7(); break;
+      }
+    });
+
+    window.onload = function () {
+      renderNav();
+      renderWorkspace();
+    };
+  </script>
+</body>
+</html>
